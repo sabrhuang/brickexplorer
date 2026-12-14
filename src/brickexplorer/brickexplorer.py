@@ -1,6 +1,7 @@
 """A client for the Compare the Bricks LEGO API."""
 
 import os
+import re
 import time
 
 import pandas as pd
@@ -86,3 +87,53 @@ class BrickExplorer:
         for column in ["year", "pieceCount", "minifigureCount"]:
             df[column] = df[column].astype("Int64")
         return df
+
+    def list_themes(self):
+        """Return all LEGO themes with their set counts."""
+        return pd.DataFrame(self._get("/themes")["data"])
+
+    def search_minifigures(self, query, limit=50, max_pages=1):
+        """Search minifigures by name, such as "astronaut"."""
+        params = {"q": query, "limit": limit}
+        return pd.DataFrame(self._paginate("/minifigures", params, max_pages))
+
+    def get_set_minifigures(self, set_number):
+        """Return the minifigures in a set, such as "75192-1"."""
+        set_id = self._set_id(set_number)
+        return pd.DataFrame(self._get(f"/sets/{set_id}/minifigures")["data"])
+
+    def get_minifigure_sets(self, code):
+        """Return the sets that a minifigure appears in."""
+        return pd.DataFrame(self._get(f"/minifigures/{code}/sets")["data"])
+
+    def _set_id(self, set_number):
+        """Turn 75192 or "#75192" into "75192-1"."""
+        text = str(set_number).strip().lstrip("#")
+        if not re.fullmatch(r"[A-Za-z0-9]+(-\d+)?", text):
+            raise ValueError(f"Not a valid set number: {set_number!r}")
+        return text if "-" in text else f"{text}-1"
+
+    def get_collection(self, set_numbers):
+        """Look up your own sets. Unknown numbers have found=False."""
+        ids = list(dict.fromkeys(self._set_id(n) for n in set_numbers))
+        records = []
+        for start in range(0, len(ids), 100):
+            params = {"ids": ",".join(ids[start:start + 100]), "limit": 100}
+            records.extend(self._get("/sets", params)["data"])
+        columns = ["id", "name", "theme", "year", "pieceCount", "minifigureCount"]
+        found = pd.DataFrame(records).reindex(columns=columns)
+        result = pd.DataFrame({"id": ids}).merge(found, on="id", how="left")
+        result["found"] = result["id"].isin(found["id"])
+        return result
+
+    def compare_themes(self, themes, year=None, max_pages=10):
+        """Compare themes by number of sets and piece count."""
+        rows = []
+        for theme in themes:
+            sets = self.search_sets(theme=theme, year=year,
+                                    limit=250, max_pages=max_pages)
+            rows.append({"theme": theme,
+                         "number_of_sets": len(sets),
+                         "average_pieces": sets["pieceCount"].mean(),
+                         "sets_with_piece_count": sets["pieceCount"].count()})
+        return pd.DataFrame(rows)
