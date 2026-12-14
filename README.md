@@ -1,6 +1,7 @@
 # brickexplorer
 
-A python package to help with learning more about LEGO sets!
+A python package to help with learning more about LEGO sets! Search, explore and organize LEGO sets, themes and minifigures in Python, using the [Compare the Bricks API](https://comparethebricks.com/en-us/api-docs/).
+This is a final project and is not affiliated with Compare the Bricks or the LEGO Group.
 
 ## Installation
 
@@ -18,12 +19,6 @@ $ uv run pytest                 # run the tests
 $ uv run make html -C docs      # build the documentation
 $ uv build                      # build the sdist and wheel into dist/
 ```
-
-# brickexplorer
-
-Search, explore and organize LEGO sets, themes and minifigures in Python, using the
-[Compare the Bricks API](https://comparethebricks.com/en-us/api-docs/).
-This is a student project and is not affiliated with Compare the Bricks or the LEGO Group.
 
 ## Installation
 
