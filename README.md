@@ -5,11 +5,11 @@ This is a final project and is not affiliated with Compare the Bricks or the LEG
 
 ## Installation
 
-```bash
-$ uv add brickexplorer
-```
+Requires Python 3.13 or newer.
 
-or, without uv, `pip install brickexplorer`.
+```bash
+pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ brickexplorer
+```
 
 ## Development
 
@@ -18,12 +18,6 @@ $ uv sync                       # create .venv and install the package with its 
 $ uv run pytest                 # run the tests
 $ uv run make html -C docs      # build the documentation
 $ uv build                      # build the sdist and wheel into dist/
-```
-
-## Installation
-
-```bash
-pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ brickexplorer
 ```
 
 ## Get an API key
