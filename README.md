@@ -19,13 +19,40 @@ $ uv run make html -C docs      # build the documentation
 $ uv build                      # build the sdist and wheel into dist/
 ```
 
+# brickexplorer
+
+Search, explore and organize LEGO sets, themes and minifigures in Python, using the
+[Compare the Bricks API](https://comparethebricks.com/en-us/api-docs/).
+This is a student project and is not affiliated with Compare the Bricks or the LEGO Group.
+
+## Installation
+
+```bash
+pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ brickexplorer
+```
+
+## Get an API key
+
+1. Create and verify a free account at https://comparethebricks.com/en-us/api-access/
+2. Generate a key in your account's Developer API tab.
+3. Set it as an environment variable. Never put it in your code.
+
+```bash
+export CTB_API_KEY="your-key"
+```
+
 ## Usage
 
-- TODO
+```python
+from brickexplorer import BrickExplorer
 
-## Contributing
+bricks = BrickExplorer()
+bricks.search_sets(query="flower")
+bricks.get_collection(["75192", "10280"])
+bricks.compare_themes(["City", "Creator", "Architecture"])
+```
 
-Interested in contributing? Check out the contributing guidelines. Please note that this project is released with a Code of Conduct. By contributing to this project, you agree to abide by its terms.
+The free plan allows 250 requests a day.
 
 ## License
 
